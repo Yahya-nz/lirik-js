@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>lirik.js — v4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@300..700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--acc:#7aa2f7;--line:rgba(255,255,255,.09);--txt:#e4e4e7;--mut:#8a8f9c;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;--sans:Inter,system-ui,sans-serif}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#000;color:var(--txt);font-family:var(--sans);overflow:hidden}
+  #wrap{position:fixed;inset:0;display:grid;place-items:center;background:#000}
+  #stage{position:relative;overflow:hidden;background:#0d0f1e}
+  #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+  body.rec,body.rec *{cursor:none!important}
+  body.rec #bar,body.rec #panel,body.rec #toast{display:none!important}
+  body.calm{cursor:none}
+  body.calm #bar{opacity:0;pointer-events:none}
+
+  #bar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:4px;padding:4px;border-radius:12px;background:rgba(14,14,18,.78);border:1px solid var(--line);backdrop-filter:blur(12px);z-index:5;transition:opacity .4s}
+  button{font:500 12px/1 var(--sans);color:var(--txt);background:transparent;border:1px solid transparent;border-radius:8px;padding:9px 11px;cursor:pointer;white-space:nowrap}
+  button:hover{background:rgba(255,255,255,.07)}
+  button:disabled{opacity:.5;cursor:wait}
+  button kbd{font:400 10px var(--mono);color:var(--mut);margin-left:6px}
+  button.pri{background:#f4f4f5;color:#09090b}
+  button.pri:hover{background:#fff}
+  button.acc{background:var(--acc);color:#0b0614}
+  button.out{border-color:var(--line)}
+
+  #panel{position:fixed;top:0;right:0;height:100%;width:min(440px,100%);background:rgba(12,12,15,.96);border-left:1px solid var(--line);z-index:10;transform:translateX(102%);transition:transform .35s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;backdrop-filter:blur(16px)}
+  #panel.open{transform:none}
+  #panel header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);font-size:13px}
+  #panel header span{color:var(--mut)}
+  #panel header a{color:var(--mut);font-size:12px;text-decoration:none;margin-right:8px}
+  #panel header a:hover{color:var(--txt)}
+  #panel .body{flex:1;overflow:auto;padding:4px 18px 18px}
+  #panel h3{font:600 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:20px 0 8px}
+  #panel footer{display:flex;gap:6px;padding:12px 18px;border-top:1px solid var(--line)}
+  #panel footer button{flex:1;padding:11px}
+  input[type=text],select,textarea{width:100%;font:13px/1.5 var(--mono);color:var(--txt);background:rgba(0,0,0,.4);border:1px solid var(--line);border-radius:9px;padding:9px 10px;outline:none}
+  input:focus,select:focus,textarea:focus{border-color:var(--acc)}
+  select{font-family:var(--sans)}
+  textarea{resize:vertical;min-height:170px;white-space:pre;overflow-x:auto;font-size:12px}
+  label{display:block;font-size:11.5px;color:var(--mut)}
+  label>input,label>select{margin-top:5px}
+  .row{display:flex;gap:6px;align-items:flex-end}
+  .row>*:first-child{flex:1}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  label.chk{display:flex;align-items:center;gap:8px;color:var(--txt);padding-top:16px}
+  label.chk input{width:15px;height:15px;accent-color:var(--acc)}
+  .tip{font:12px/1.55 var(--sans);color:var(--mut);margin:7px 0 0}
+  .tip b{color:var(--txt);font-weight:500}
+  kbd,code{font:500 11px var(--mono);background:rgba(255,255,255,.08);border-radius:5px;padding:1px 5px;color:#e4e4e7}
+  #results button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;border:1px solid var(--line);margin-top:6px;padding:9px 10px;line-height:1.35}
+  #results button span:first-child{overflow:hidden;text-overflow:ellipsis}
+  #results button span:last-child{color:var(--mut);flex:none}
+  #results button.on{border-color:var(--acc)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .chips button{border:1px solid var(--line)}
+  .chips button.on{background:var(--acc);color:#0b0614;border-color:transparent}
+  #lines{max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:10px;font:12px var(--mono)}
+  .ln{display:flex;gap:10px;padding:5px 10px;cursor:pointer;color:var(--mut);user-select:none}
+  .ln:hover{background:rgba(255,255,255,.04)}
+  .ln.sel{color:#fff;background:rgba(122,162,247,.14)}
+  .ln .ts{opacity:.55;flex:none}
+  details{margin-top:14px;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  details summary{cursor:pointer;font-size:12px;color:var(--txt)}
+  details[open] summary{margin-bottom:10px}
+  .drop{display:block;border:1px dashed rgba(255,255,255,.2);border-radius:10px;padding:14px;text-align:center;cursor:pointer;color:var(--txt);font-size:12px}
+  .drop:hover,body.drag .drop{border-color:var(--acc)}
+  .drop input{display:none}
+  body.drag #wrap{outline:1px dashed var(--acc);outline-offset:-12px}
+
+  #tap{position:fixed;left:0;right:0;bottom:12%;display:none;flex-direction:column;align-items:center;gap:12px;z-index:8;text-align:center;padding:0 16px;pointer-events:none}
+  #tap.on{display:flex}
+  #tap .k{font-size:12px;color:var(--mut);letter-spacing:.05em}
+  #tapLine{font:500 clamp(20px,3.6vw,40px)/1.25 var(--mono);color:#fff;max-width:900px;text-shadow:0 2px 20px #000}
+  #toast{position:fixed;top:16px;left:50%;transform:translate(-50%,-30px);opacity:0;transition:.3s;background:rgba(14,14,18,.9);border:1px solid var(--line);padding:9px 14px;border-radius:10px;font-size:12.5px;z-index:30;pointer-events:none}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+  #blackout{position:fixed;inset:0;background:#000;z-index:20;display:none}
+  #blackout.on{display:block}
+  @media (max-width:640px){#bar button kbd{display:none}}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage"><canvas id="cv"></canvas></div></div>
+
+<div id="bar">
+  <button id="bFetch" class="acc" hidden>⚡ Ambil reff</button>
+  <button id="bEdit">Pengaturan<kbd>E</kbd></button>
+  <button id="bPlay" class="pri">▶ Play<kbd>SPASI</kbd></button>
+  <button id="bRec">● Rekam<kbd>ENTER</kbd></button>
+  <button id="bFs" title="Fullscreen">⛶<kbd>F</kbd></button>
+</div>
+
+<aside id="panel" aria-label="Pengaturan">
+  <header><div>lirik.js <span>/ v4</span></div><div><a href="../v2/">← v2</a><button id="btnClose" title="Tutup (Esc)">✕</button></div></header>
+  <div class="body">
+    <h3>Lagu &amp; lirik</h3>
+    <div class="row"><input id="q" type="text" spellcheck="false"><button id="btnSearch" class="acc">Cari</button></div>
+    <p class="tip" id="msg">Lirik + timestamp diambil dari <b>LRCLIB</b>, reff akhir dipilih otomatis.</p>
+    <div id="results"></div>
+    <div id="reffBox" hidden>
+      <div class="chips" id="chips"></div>
+      <div id="lines"></div>
+      <p class="tip">Klik = baris awal · <kbd>Shift</kbd>+klik = baris akhir.</p>
+    </div>
+    <details id="manual">
+      <summary>Edit manual (LRC) &amp; Tap Sync</summary>
+      <textarea id="lrc" spellcheck="false"></textarea>
+      <p class="tip">Format: <code>[mm:ss.xx] teks</code>. Baris <code>[mm:ss.xx]</code> kosong = akhir baris terakhir.</p>
+      <div class="row" style="margin-top:10px"><label>Tap mulai dari detik<input id="tapFrom" type="text" placeholder="3:40"></label><button id="btnTap" class="out">⏱ Tap Sync</button></div>
+    </details>
+
+    <h3>Musik</h3>
+    <label>Mulai rekam<select id="startMode"><option value="auto">Otomatis (langsung jalan setelah layar hitam)</option><option value="tap">Tunggu SPASI (sinkron ke lagu yang diputar)</option></select></label>
+    <p class="tip">Otomatis: tekan <kbd>ENTER</kbd>, layar hitam 1 detik, lalu langsung jalan. Baris pertama reff muncul tepat 4 detik setelah layar hitam hilang, jadi gampang disamain dengan sound TikTok pas edit.</p>
+    <label class="drop" for="song" style="margin-top:10px"><input type="file" id="song" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac"><span id="songName">file mp3 · m4a (opsional)</span></label>
+    <div class="row" style="margin-top:10px"><label>Geser timing lirik (detik)<input id="offset" type="text" inputmode="decimal"></label></div>
+    <p class="tip">Lirik kecepetan? tekan <kbd>]</kbd>. Telat? tekan <kbd>[</kbd>. Tiap tekan geser 0,1 detik.</p>
+
+    <h3>Tampilan</h3>
+    <div class="grid">
+      <label>Handle<input id="handle" type="text" placeholder="future"></label>
+      <label>Bahasa kode<select id="lang"><option value="js">JavaScript</option><option value="py">Python</option></select></label>
+      <label>Tema editor<select id="theme"><option value="lavender">Lavender</option><option value="tokyo">Tokyo Night</option><option value="modern">Dark Modern</option><option value="mocha">Mocha</option></select></label>
+      <label>Ukuran teks<select id="size"><option value="s">Kecil</option><option value="m">Sedang</option><option value="l">Besar</option></select></label>
+      <label>Format<select id="format"><option value="fill">Layar penuh</option><option value="9:16">9:16</option><option value="16:9">16:9</option></select></label>
+      <label>Judul (komentar atas)<input id="title" type="text"></label>
+      <label class="chk"><input id="camera" type="checkbox"> Kamera zoom ikut kursor</label>
+    </div>
+  </div>
+  <footer><button id="btnPrev" class="pri">▶ Preview</button><button id="btnRec" class="out">● Rekam</button></footer>
+</aside>
+
+<div id="tap"><div class="k">TAP SYNC · <span id="tapCount">1/1</span> · <span id="tapTime">00:00.00</span></div><div id="tapLine">…</div><div class="k">tekan <kbd>SPASI</kbd> saat baris ini mulai · <kbd>Esc</kbd> batal</div></div>
+<div id="toast"></div>
+<div id="blackout"></div>
+
+<script src="../js/core.js?v=6"></script>
+<script src="ide4.js?v=2"></script>
+<script>window.LIRIK_PRESET = { id: "v4-hook-end", key: "lirikjs.ide.v4", endPhrase: "never be the cure", defaults: { theme: "lavender" } };</script><script src="../v2/app2.js?v=4"></script>
+</body>
+</html>
