@@ -2,7 +2,7 @@
 
 Lyric video "the cure" (Olivia Rodrigo) dalam bentuk kode yang diketik live di editor ala VS Code.
 
-- **v4** (`/v4/`): versi utama. Reff akhir sampai "it'll never be the cure" yang kedua (3:45–4:24). Font Geist Mono; tiap huruf naik sambil menyala lavender lalu memutih; kata terakhir tiap baris serif italic; baris yang lewat jadi `// komentar` dan meredup.
+- **v4** (`/v4/`): versi utama. Reff akhir sampai "it'll never be the cure" yang kedua (3:45–4:24). Font Geist Mono; 
 - **v2** (`/v2/`): IDE dengan syntax highlight biasa, reff akhir lengkap (3:45–4:28).
 
 
